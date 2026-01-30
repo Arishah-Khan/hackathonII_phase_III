@@ -1,0 +1,235 @@
+openapi: 3.0.3
+info:
+  title: Todo API with JWT Authentication
+  description: API for managing todos with JWT-based authentication
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000
+    description: Development server
+
+paths:
+  /api/{user_id}/tasks:
+    get:
+      summary: Get all tasks for authenticated user
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: User ID (for API compatibility, JWT user_id used for authorization)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of tasks for the authenticated user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+        '401':
+          description: Unauthorized - Invalid or missing JWT
+      security:
+        - bearerAuth: []
+    post:
+      summary: Create a new task for authenticated user
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: User ID (for API compatibility, JWT user_id used for authorization)
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskInput'
+      responses:
+        '201':
+          description: Task created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '401':
+          description: Unauthorized - Invalid or missing JWT
+      security:
+        - bearerAuth: []
+
+  /api/{user_id}/tasks/{id}:
+    get:
+      summary: Get a specific task for authenticated user
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: User ID (for API compatibility, JWT user_id used for authorization)
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Task details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '401':
+          description: Unauthorized - Invalid or missing JWT
+        '404':
+          description: Task not found or doesn't belong to user
+      security:
+        - bearerAuth: []
+    put:
+      summary: Update a specific task for authenticated user
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: User ID (for API compatibility, JWT user_id used for authorization)
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskInput'
+      responses:
+        '200':
+          description: Task updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '401':
+          description: Unauthorized - Invalid or missing JWT
+        '404':
+          description: Task not found or doesn't belong to user
+      security:
+        - bearerAuth: []
+    delete:
+      summary: Delete a specific task for authenticated user
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: User ID (for API compatibility, JWT user_id used for authorization)
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Task deleted successfully
+        '401':
+          description: Unauthorized - Invalid or missing JWT
+        '404':
+          description: Task not found or doesn't belong to user
+      security:
+        - bearerAuth: []
+
+  /api/{user_id}/tasks/{id}/complete:
+    patch:
+      summary: Toggle completion status of a specific task for authenticated user
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: User ID (for API compatibility, JWT user_id used for authorization)
+          schema:
+            type: string
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                completed:
+                  type: boolean
+              required:
+                - completed
+      responses:
+        '200':
+          description: Task updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '401':
+          description: Unauthorized - Invalid or missing JWT
+        '404':
+          description: Task not found or doesn't belong to user
+      security:
+        - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Task:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        completed:
+          type: boolean
+        user_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - completed
+        - user_id
+        - created_at
+        - updated_at
+
+    TaskInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        completed:
+          type: boolean
+      required:
+        - title

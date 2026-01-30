@@ -1,0 +1,206 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Midnight Blues Color Palette */
+  --midnight-deep: #0C1821;
+  --midnight-dark: #1B2A41;
+  --midnight-slate: #324A5F;
+  --midnight-light: #CCC9DC;
+
+  --foreground-rgb: 204, 201, 220;
+  --background-start-rgb: 12, 24, 33;
+  --background-end-rgb: 27, 42, 65;
+  --glass-bg: rgba(27, 42, 65, 0.4);
+  --glass-border: rgba(204, 201, 220, 0.15);
+
+  /* Accent colors - updated for Midnight Blues theme */
+  --primary-accent: #5B9BD5;
+  --secondary-accent: #7BA3C9;
+  --success-accent: #4ECDC4;
+  --warning-accent: #FFB347;
+  --danger-accent: #E57373;
+
+  --accent-gradient: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: linear-gradient(
+      135deg,
+      rgb(var(--background-start-rgb)),
+      rgb(var(--background-end-rgb))
+    );
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+}
+
+/* Glassmorphism utility classes */
+.glass-bg {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+}
+
+/* Gradient text utility */
+.gradient-text {
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Color utility classes - Midnight Blues */
+.text-primary-accent { color: var(--primary-accent); }
+.text-secondary-accent { color: var(--secondary-accent); }
+.text-success-accent { color: var(--success-accent); }
+.text-warning-accent { color: var(--warning-accent); }
+.text-danger-accent { color: var(--danger-accent); }
+
+.bg-primary-accent { background: var(--primary-accent); }
+.bg-secondary-accent { background: var(--secondary-accent); }
+.bg-success-accent { background: var(--success-accent); }
+.bg-warning-accent { background: var(--warning-accent); }
+.bg-danger-accent { background: var(--danger-accent); }
+
+.border-primary-accent { border-color: var(--primary-accent); }
+.border-secondary-accent { border-color: var(--secondary-accent); }
+.border-success-accent { border-color: var(--success-accent); }
+.border-warning-accent { border-color: var(--warning-accent); }
+.border-danger-accent { border-color: var(--danger-accent); }
+
+/* Midnight Blues backgrounds */
+.bg-midnight-deep { background-color: var(--midnight-deep); }
+.bg-midnight-dark { background-color: var(--midnight-dark); }
+.bg-midnight-slate { background-color: var(--midnight-slate); }
+.text-midnight-light { color: var(--midnight-light); }
+
+/* Animated gradient background */
+.animated-gradient {
+  background-size: 400% 400%;
+  animation: gradient 8s ease infinite;
+}
+
+@keyframes gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Pulse animation */
+.pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Bounce animation */
+.bounce {
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-10px); }
+  60% { transform: translateY(-5px); }
+}
+
+/* Slide in animations */
+.slide-in-left {
+  animation: slideInLeft 0.6s ease-out forwards;
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.slide-in-right {
+  animation: slideInRight 0.6s ease-out forwards;
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.slide-in-up {
+  animation: slideInUp 0.6s ease-out forwards;
+}
+
+@keyframes slideInUp {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Hover animations */
+.hover-lift {
+  transition: all 0.3s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Glow effect - Midnight Blues */
+.glow {
+  box-shadow: 0 0 20px rgba(91, 155, 213, 0.3);
+}
+
+.glow-primary { box-shadow: 0 0 20px rgba(91, 155, 213, 0.3); }
+.glow-success { box-shadow: 0 0 20px rgba(78, 205, 196, 0.3); }
+.glow-danger { box-shadow: 0 0 20px rgba(229, 115, 115, 0.3); }
+.glow-warning { box-shadow: 0 0 20px rgba(255, 179, 71, 0.3); }
+
+/* Modern button styles */
+.btn-modern {
+  @apply rounded-xl transition-all duration-300 ease-out;
+  @apply hover:scale-[1.02] active:scale-[0.98];
+  @apply shadow-lg hover:shadow-xl;
+}
+
+/* Input field styles */
+.input-modern {
+  @apply rounded-xl transition-all duration-300;
+  background-color: rgba(27, 42, 65, 0.5);
+  border-color: rgba(204, 201, 220, 0.2);
+}
+
+.input-modern:focus {
+  box-shadow: 0 0 0 2px rgba(91, 155, 213, 0.5), 0 10px 15px -3px rgba(91, 155, 213, 0.2);
+  border-color: var(--primary-accent);
+}
+
+/* Card styles */
+.card-modern {
+  @apply rounded-2xl transition-all duration-300;
+  border: 1px solid rgba(204, 201, 220, 0.1);
+}
+
+.card-modern:hover {
+  box-shadow: 0 25px 50px -12px rgba(91, 155, 213, 0.15);
+}

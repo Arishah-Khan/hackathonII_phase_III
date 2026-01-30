@@ -1,0 +1,37 @@
+[project]
+name = "todo-backend"
+version = "0.1.0"
+description = "Todo Application Backend API"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.104.1",
+    "sqlmodel>=0.0.16",
+    "python-dotenv>=1.0.0",
+    "uvicorn>=0.24.0",
+    "psycopg2-binary>=2.9.9",
+    "pytest>=7.4.0",
+    "httpx>=0.25.0",
+    "python-jose[cryptography]>=3.3.0",
+    "python-multipart>=0.0.9",
+    "PyJWT>=2.8.0",
+    "mcp>=1.20.0",
+    "openai-agents>=0.4.2",
+]
+
+[project.scripts]
+start = "src.main:app"
+start-port-8001 = "start_server:run_server"
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[dependency-groups]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.23.0",
+    "black>=23.0.0",
+    "flake8>=6.0.0",
+    "mypy>=1.5.0"
+]

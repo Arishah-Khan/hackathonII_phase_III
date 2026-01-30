@@ -1,0 +1,293 @@
+openapi: 3.0.3
+info:
+  title: Chat API - Persistent Conversation Memory
+  version: 1.0.0
+  description: |
+    API contract for persistent stateless chat with conversation memory.
+    This extends the existing chat endpoint to support conversation persistence.
+
+servers:
+  - url: http://localhost:8000
+    description: Development server
+
+paths:
+  /api/{user_id}/chat:
+    post:
+      summary: Send a chat message
+      description: |
+        Send a message to the AI assistant. Optionally provide a conversation_id
+        to continue an existing conversation. If omitted or invalid, a new
+        conversation is created.
+      operationId: chat
+      tags:
+        - Chat
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: The authenticated user's ID
+          schema:
+            type: string
+            example: "user_123"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+            examples:
+              new_conversation:
+                summary: Start a new conversation
+                value:
+                  message: "Create a task to buy groceries"
+              continue_conversation:
+                summary: Continue existing conversation
+                value:
+                  message: "Now show me all my tasks"
+                  conversation_id: 42
+      responses:
+        '200':
+          description: Successful response from AI assistant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+              examples:
+                success:
+                  summary: Successful chat response
+                  value:
+                    conversation_id: 42
+                    response: "I've created a new task 'Buy groceries' with ID 5."
+        '400':
+          description: Bad request - missing or invalid message
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                detail: "Message is required"
+        '401':
+          description: Unauthorized - invalid or missing JWT token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                detail: "Invalid authentication credentials"
+        '503':
+          description: Service unavailable - database or agent error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                detail: "Service temporarily unavailable. Please try again."
+
+  /api/{user_id}/conversations:
+    get:
+      summary: List user conversations
+      description: |
+        Retrieve all conversations for the authenticated user, ordered by
+        most recently updated.
+      operationId: listConversations
+      tags:
+        - Conversations
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          description: The authenticated user's ID
+          schema:
+            type: string
+            example: "user_123"
+      responses:
+        '200':
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConversationList'
+              example:
+                conversations:
+                  - id: 42
+                    created_at: "2026-01-22T10:30:00Z"
+                    updated_at: "2026-01-22T11:45:00Z"
+                  - id: 41
+                    created_at: "2026-01-21T09:00:00Z"
+                    updated_at: "2026-01-21T09:30:00Z"
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/{user_id}/conversations/{conversation_id}/messages:
+    get:
+      summary: Get conversation messages
+      description: |
+        Retrieve all messages for a specific conversation, ordered chronologically.
+        Used by the frontend to restore chat history on page refresh.
+      operationId: getConversationMessages
+      tags:
+        - Conversations
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: conversation_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            example: 42
+      responses:
+        '200':
+          description: List of messages in the conversation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageList'
+              example:
+                messages:
+                  - id: 100
+                    role: "user"
+                    content: "Create a task to buy groceries"
+                    created_at: "2026-01-22T10:30:00Z"
+                  - id: 101
+                    role: "assistant"
+                    content: "I've created a new task 'Buy groceries' with ID 5."
+                    created_at: "2026-01-22T10:30:05Z"
+        '404':
+          description: Conversation not found or doesn't belong to user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                detail: "Conversation not found"
+
+components:
+  schemas:
+    ChatRequest:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          minLength: 1
+          description: The user's message to the AI assistant
+          example: "Create a task to buy groceries"
+        conversation_id:
+          type: integer
+          nullable: true
+          description: |
+            Optional. ID of existing conversation to continue.
+            If omitted or invalid, a new conversation is created.
+          example: 42
+
+    ChatResponse:
+      type: object
+      required:
+        - conversation_id
+        - response
+      properties:
+        conversation_id:
+          type: integer
+          description: The conversation ID (new or existing)
+          example: 42
+        response:
+          type: string
+          description: The AI assistant's response
+          example: "I've created a new task 'Buy groceries' with ID 5."
+
+    ConversationList:
+      type: object
+      required:
+        - conversations
+      properties:
+        conversations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConversationSummary'
+
+    ConversationSummary:
+      type: object
+      required:
+        - id
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          example: 42
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-01-22T10:30:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2026-01-22T11:45:00Z"
+
+    MessageList:
+      type: object
+      required:
+        - messages
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/MessageItem'
+
+    MessageItem:
+      type: object
+      required:
+        - id
+        - role
+        - content
+        - created_at
+      properties:
+        id:
+          type: integer
+          example: 100
+        role:
+          type: string
+          enum: [user, assistant]
+          example: "user"
+        content:
+          type: string
+          example: "Create a task to buy groceries"
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-01-22T10:30:00Z"
+
+    ErrorResponse:
+      type: object
+      required:
+        - detail
+      properties:
+        detail:
+          type: string
+          description: Human-readable error message
+          example: "Message is required"
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token from Better Auth
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Chat
+    description: Chat with AI assistant
+  - name: Conversations
+    description: Manage conversation history

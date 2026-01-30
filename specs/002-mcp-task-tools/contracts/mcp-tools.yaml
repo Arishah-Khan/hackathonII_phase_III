@@ -1,0 +1,235 @@
+# MCP Tools Contract Definition
+# Feature: 002-mcp-task-tools
+# Date: 2026-01-21
+#
+# This document defines the MCP tools contract for the Task Tools server.
+# MCP tools are invoked via the Model Context Protocol over HTTP transport.
+
+mcp_server:
+  name: "Task Tools"
+  version: "1.0.0"
+  transport: "streamable-http"
+  mount_path: "/mcp"
+  stateless: true
+
+tools:
+  - name: add_task
+    description: "Create a new task for a user"
+    parameters:
+      - name: user_id
+        type: string
+        required: true
+        description: "The ID of the user who owns the task"
+      - name: title
+        type: string
+        required: true
+        description: "The title of the task (1-255 characters)"
+        constraints:
+          minLength: 1
+          maxLength: 255
+      - name: description
+        type: string
+        required: false
+        description: "Optional description of the task (max 1000 characters)"
+        constraints:
+          maxLength: 1000
+    returns:
+      type: object
+      properties:
+        task_id:
+          type: integer
+          description: "The unique identifier of the created task"
+        status:
+          type: string
+          enum: ["pending"]
+          description: "Always 'pending' for newly created tasks"
+        title:
+          type: string
+          description: "The title of the created task"
+    errors:
+      - code: validation_error
+        description: "Invalid input parameters (empty title, title too long, etc.)"
+      - code: database_error
+        description: "Database connectivity or write failure"
+
+  - name: list_tasks
+    description: "Retrieve tasks for a user with optional status filter"
+    parameters:
+      - name: user_id
+        type: string
+        required: true
+        description: "The ID of the user whose tasks to retrieve"
+      - name: status
+        type: string
+        required: false
+        default: "all"
+        enum: ["all", "pending", "completed"]
+        description: "Filter tasks by status"
+    returns:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            type: object
+            properties:
+              task_id:
+                type: integer
+              status:
+                type: string
+                enum: ["pending", "completed"]
+              title:
+                type: string
+        count:
+          type: integer
+          description: "Number of tasks returned"
+    errors:
+      - code: validation_error
+        description: "Invalid status filter value"
+      - code: database_error
+        description: "Database connectivity failure"
+
+  - name: update_task
+    description: "Update the title and/or description of an existing task"
+    parameters:
+      - name: user_id
+        type: string
+        required: true
+        description: "The ID of the user who owns the task"
+      - name: task_id
+        type: integer
+        required: true
+        description: "The ID of the task to update"
+      - name: title
+        type: string
+        required: false
+        description: "New title for the task (1-255 characters)"
+        constraints:
+          minLength: 1
+          maxLength: 255
+      - name: description
+        type: string
+        required: false
+        description: "New description for the task (max 1000 characters)"
+        constraints:
+          maxLength: 1000
+    returns:
+      type: object
+      properties:
+        task_id:
+          type: integer
+          description: "The ID of the updated task"
+        status:
+          type: string
+          enum: ["pending", "completed"]
+          description: "Current status of the task"
+        title:
+          type: string
+          description: "The (possibly updated) title"
+    errors:
+      - code: validation_error
+        description: "Invalid input parameters"
+      - code: not_found
+        description: "Task does not exist or does not belong to user"
+      - code: database_error
+        description: "Database connectivity or write failure"
+
+  - name: complete_task
+    description: "Mark a task as completed"
+    parameters:
+      - name: user_id
+        type: string
+        required: true
+        description: "The ID of the user who owns the task"
+      - name: task_id
+        type: integer
+        required: true
+        description: "The ID of the task to mark as completed"
+    returns:
+      type: object
+      properties:
+        task_id:
+          type: integer
+          description: "The ID of the completed task"
+        status:
+          type: string
+          enum: ["completed"]
+          description: "Always 'completed' after this operation"
+        title:
+          type: string
+          description: "The title of the completed task"
+    errors:
+      - code: not_found
+        description: "Task does not exist or does not belong to user"
+      - code: database_error
+        description: "Database connectivity or write failure"
+
+  - name: delete_task
+    description: "Permanently delete a task"
+    parameters:
+      - name: user_id
+        type: string
+        required: true
+        description: "The ID of the user who owns the task"
+      - name: task_id
+        type: integer
+        required: true
+        description: "The ID of the task to delete"
+    returns:
+      type: object
+      properties:
+        task_id:
+          type: integer
+          description: "The ID of the deleted task"
+        status:
+          type: string
+          description: "Status of the task before deletion"
+        title:
+          type: string
+          description: "Title of the deleted task"
+    errors:
+      - code: not_found
+        description: "Task does not exist or does not belong to user"
+      - code: database_error
+        description: "Database connectivity or write failure"
+
+error_responses:
+  validation_error:
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          const: "validation_error"
+        message:
+          type: string
+          description: "Human-readable validation error message"
+    example:
+      error: "validation_error"
+      message: "Title is required and must be 1-255 characters"
+
+  not_found:
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          const: "not_found"
+        message:
+          type: string
+    example:
+      error: "not_found"
+      message: "Task with id 123 not found for user"
+
+  database_error:
+    schema:
+      type: object
+      properties:
+        error:
+          type: string
+          const: "database_error"
+        message:
+          type: string
+    example:
+      error: "database_error"
+      message: "Unable to connect to database"
