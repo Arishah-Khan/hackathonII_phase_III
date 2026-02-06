@@ -1,0 +1,68 @@
+Thank you for installing {{ .Chart.Name }}!
+
+Your release is named: {{ .Release.Name }}
+
+=== IMPORTANT: Prerequisites ===
+
+Before using this application, ensure the following secret exists:
+
+  kubectl get secret {{ .Values.existingSecret.name }} -n {{ .Release.Namespace }}
+
+If it doesn't exist, create it with:
+
+  kubectl create secret generic {{ .Values.existingSecret.name }} \
+    --from-literal=BETTER_AUTH_SECRET=<your-auth-secret> \
+    --from-literal=DATABASE_URL=<your-database-url> \
+    -n {{ .Release.Namespace }}
+
+=== Accessing the Application ===
+
+{{- if eq .Values.service.type "NodePort" }}
+The frontend is exposed via NodePort.
+
+1. Get the Minikube IP:
+   export MINIKUBE_IP=$(minikube ip)
+
+2. Access the application at:
+   http://$MINIKUBE_IP:{{ .Values.service.nodePort }}
+
+   Or simply run:
+   minikube service {{ include "todoai-frontend.fullname" . }} -n {{ .Release.Namespace }}
+{{- else if eq .Values.service.type "ClusterIP" }}
+The frontend is exposed via ClusterIP (internal only).
+
+To access it locally, use port-forward:
+  kubectl port-forward svc/{{ include "todoai-frontend.fullname" . }} {{ .Values.service.port }}:{{ .Values.service.port }} -n {{ .Release.Namespace }}
+
+Then access: http://localhost:{{ .Values.service.port }}
+{{- end }}
+
+=== Verifying the Deployment ===
+
+Check the deployment status:
+  kubectl rollout status deployment/{{ include "todoai-frontend.fullname" . }} -n {{ .Release.Namespace }}
+
+View pods:
+  kubectl get pods -l app.kubernetes.io/instance={{ .Release.Name }} -n {{ .Release.Namespace }}
+
+View logs:
+  kubectl logs -l app.kubernetes.io/instance={{ .Release.Name }} -n {{ .Release.Namespace }} -f
+
+=== Configuration ===
+
+Environment variables configured:
+{{- range $key, $value := .Values.env }}
+  - {{ $key }}: {{ $value }}
+{{- end }}
+
+Secrets referenced from: {{ .Values.existingSecret.name }}
+{{- range .Values.existingSecret.keys }}
+  - {{ . }}
+{{- end }}
+
+=== Troubleshooting ===
+
+If pods are not starting, check:
+1. Secret exists: kubectl get secret {{ .Values.existingSecret.name }} -n {{ .Release.Namespace }}
+2. Pod events: kubectl describe pod -l app.kubernetes.io/instance={{ .Release.Name }} -n {{ .Release.Namespace }}
+3. Pod logs: kubectl logs -l app.kubernetes.io/instance={{ .Release.Name }} -n {{ .Release.Namespace }}

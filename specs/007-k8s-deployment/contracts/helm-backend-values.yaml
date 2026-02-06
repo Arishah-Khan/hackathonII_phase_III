@@ -1,0 +1,143 @@
+# Helm Values Contract: todoai-backend
+# This defines the configurable parameters for the backend Helm chart
+# kubectl-ai agent MUST generate values.yaml matching this contract
+
+# ============================================================================
+# REPLICA CONFIGURATION
+# ============================================================================
+replicaCount: 1
+  # Type: integer
+  # Description: Number of backend pod replicas
+  # Valid values: 1-10
+  # Default: 1
+
+# ============================================================================
+# IMAGE CONFIGURATION
+# ============================================================================
+image:
+  repository: hackathon-backend
+    # Type: string
+    # Description: Docker image repository name
+    # Source: Phase IV.A Docker build
+  tag: latest
+    # Type: string
+    # Description: Docker image tag
+    # Valid values: latest, semver (e.g., 1.0.0)
+  pullPolicy: IfNotPresent
+    # Type: string
+    # Description: Image pull policy
+    # Valid values: Always, IfNotPresent, Never
+    # Note: Must be IfNotPresent or Never for local Minikube images
+
+# ============================================================================
+# SERVICE CONFIGURATION
+# ============================================================================
+service:
+  type: ClusterIP
+    # Type: string
+    # Description: Kubernetes service type
+    # Valid values: ClusterIP (internal only)
+    # Note: Backend is NOT exposed externally
+  port: 8001
+    # Type: integer
+    # Description: Service port (matches FastAPI default)
+
+# ============================================================================
+# RESOURCE LIMITS
+# ============================================================================
+resources:
+  requests:
+    cpu: 100m
+      # Type: string (Kubernetes quantity)
+      # Description: Guaranteed CPU allocation
+    memory: 256Mi
+      # Type: string (Kubernetes quantity)
+      # Description: Guaranteed memory allocation
+  limits:
+    cpu: 500m
+      # Type: string (Kubernetes quantity)
+      # Description: Maximum CPU allocation
+    memory: 512Mi
+      # Type: string (Kubernetes quantity)
+      # Description: Maximum memory allocation
+
+# ============================================================================
+# HEALTH PROBES
+# ============================================================================
+probes:
+  liveness:
+    enabled: true
+    path: /docs
+      # Type: string
+      # Description: HTTP GET endpoint for liveness check
+      # Note: FastAPI Swagger UI always available
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    enabled: true
+    path: /docs
+      # Type: string
+      # Description: HTTP GET endpoint for readiness check
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+# ============================================================================
+# ENVIRONMENT VARIABLES (NON-SENSITIVE)
+# ============================================================================
+env:
+  ENVIRONMENT: development
+    # Type: string
+    # Description: Runtime environment mode
+    # Valid values: development, staging, production
+  CORS_ORIGINS: "*"
+    # Type: string
+    # Description: Allowed CORS origins
+    # Note: Use specific origins in production
+  LOG_LEVEL: INFO
+    # Type: string
+    # Description: Python logging level
+    # Valid values: DEBUG, INFO, WARNING, ERROR
+
+# ============================================================================
+# SECRET REFERENCES
+# ============================================================================
+# Note: Actual secret values are NOT stored here
+# Secrets must be created separately via kubectl create secret
+secrets:
+  existingSecret: backend-secrets
+    # Type: string
+    # Description: Name of existing Kubernetes Secret
+    # Required keys in secret:
+    #   - DATABASE_URL
+    #   - OPENAI_API_KEY
+    #   - JWT_SECRET_KEY
+
+# ============================================================================
+# POD CONFIGURATION
+# ============================================================================
+podAnnotations: {}
+  # Type: object
+  # Description: Additional pod annotations
+
+nodeSelector: {}
+  # Type: object
+  # Description: Node selection constraints
+
+tolerations: []
+  # Type: array
+  # Description: Pod tolerations
+
+affinity: {}
+  # Type: object
+  # Description: Pod affinity rules
+
+# ============================================================================
+# NAMESPACE
+# ============================================================================
+namespace: todoai
+  # Type: string
+  # Description: Target namespace for deployment

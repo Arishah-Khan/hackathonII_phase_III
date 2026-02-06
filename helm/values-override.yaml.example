@@ -1,0 +1,50 @@
+# Example values override file for custom deployments
+# Copy this file to values-override.yaml and fill in your values
+# values-override.yaml is gitignored and will not be committed
+
+# Backend overrides
+# Use with: helm install todoai-backend ./helm/todoai-backend -f ./helm/values-override.yaml
+
+backend:
+  # Increase replicas for production
+  replicaCount: 2
+
+  # Resource adjustments for production
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1024Mi
+
+  # Production environment variables
+  env:
+    ENVIRONMENT: production
+    CORS_ORIGINS: "https://your-domain.com"
+    LOG_LEVEL: WARNING
+
+# Frontend overrides
+# Use with: helm install todoai-frontend ./helm/todoai-frontend -f ./helm/values-override.yaml
+
+frontend:
+  # Increase replicas for production
+  replicaCount: 2
+
+  # Resource adjustments for production
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: 1000m
+      memory: 1024Mi
+
+  # Production environment variables
+  env:
+    NEXT_PUBLIC_API_URL: "https://api.your-domain.com"
+    NEXTAUTH_URL: "https://your-domain.com"
+    NODE_ENV: "production"
+
+# Note: Secret values (DATABASE_URL, OPENAI_API_KEY, etc.) should be created
+# separately using kubectl create secret, not stored in values files.

@@ -11,6 +11,9 @@ Auto-generated from all feature plans. Last updated: 2026-01-06
 - Neon PostgreSQL (existing via SQLModel) (004-persistent-chat-memory)
 - TypeScript 5.x with Next.js 14.2.35 + Next.js (existing), React (existing), Tailwind CSS (existing), axios (existing), react-markdown (NEW) (005-chatbot-integration)
 - N/A (frontend only - uses backend API for persistence) (005-chatbot-integration)
+- Python 3.11+ (backend), Node.js 20 (frontend), Docker 24+ + Docker, Docker Compose v2, uv (Python package manager), npm (006-docker-containerization)
+- N/A (Neon PostgreSQL is external SaaS - no local database container) (006-docker-containerization)
+- N/A (Infrastructure as Code - YAML/Helm templates) + Kubernetes (Minikube), Helm 3, kubectl, Docker 24+ (007-k8s-deployment)
 
 - Python 3.11 or above + FastAPI, SQLModel, uv, python-dotenv, Neon PostgreSQL driver (001-todo-backend)
 - Neon PostgreSQL database with SQLModel ORM (001-todo-backend)
@@ -55,9 +58,9 @@ cd src; pytest; ruff check .
 Python 3.11 or above: Follow standard conventions
 
 ## Recent Changes
+- 007-k8s-deployment: Added N/A (Infrastructure as Code - YAML/Helm templates) + Kubernetes (Minikube), Helm 3, kubectl, Docker 24+
+- 006-docker-containerization: Added Python 3.11+ (backend), Node.js 20 (frontend), Docker 24+ + Docker, Docker Compose v2, uv (Python package manager), npm
 - 005-chatbot-integration: Added TypeScript 5.x with Next.js 14.2.35 + Next.js (existing), React (existing), Tailwind CSS (existing), axios (existing), react-markdown (NEW)
-- 004-persistent-chat-memory: Added Python 3.11+ + FastAPI (existing), SQLModel (existing), openai-agents (existing)
-- 003-openai-agents: Added Python 3.11+ + OpenAI Agents SDK (`openai-agents`), FastMCP (existing), SQLModel (existing)
 
 
 <!-- MANUAL ADDITIONS START -->

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script to start the FastAPI backend server on port 8005 to match frontend configuration.
+Script to start the FastAPI backend server on port 8001 to match frontend configuration.
 """
 
 from src.main import app
@@ -15,7 +15,7 @@ else:
     uvicorn.run(
         "start_server:application",
         host="0.0.0.0",
-        port=8005,  # Match frontend configuration
+        port=8001,  # Match frontend configuration
         reload=True,
         reload_dirs=["src"],
     )

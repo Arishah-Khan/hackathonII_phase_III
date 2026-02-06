@@ -1,0 +1,93 @@
+# Default values for todoai-backend
+# This is a YAML-formatted file.
+
+replicaCount: 1
+
+image:
+  repository: hackathon-backend
+  tag: latest
+  pullPolicy: IfNotPresent
+
+# Image pull secrets (if using private registry)
+imagePullSecrets: []
+
+# Override the name of the chart
+nameOverride: ""
+# Override fullname to get predictable resource names (backend, backend-config, etc.)
+fullnameOverride: "backend"
+
+# Service configuration
+service:
+  type: ClusterIP
+  port: 8001
+  targetPort: 8001
+
+# Resource requests and limits
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# Liveness probe configuration
+livenessProbe:
+  httpGet:
+    path: /docs
+    port: http
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+  successThreshold: 1
+
+# Readiness probe configuration
+readinessProbe:
+  httpGet:
+    path: /docs
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+  successThreshold: 1
+
+# Environment variables from ConfigMap
+env:
+  ENVIRONMENT: development
+  CORS_ORIGINS: "*"
+  LOG_LEVEL: INFO
+
+# Secret reference for sensitive environment variables
+# References an existing secret named "backend-secrets"
+existingSecret:
+  name: backend-secrets
+  keys:
+    - DATABASE_URL
+    - OPENAI_API_KEY
+    - BETTER_AUTH_SECRET
+
+# Node selector for pod scheduling
+nodeSelector: {}
+
+# Tolerations for pod scheduling
+tolerations: []
+
+# Affinity rules for pod scheduling
+affinity: {}
+
+# Pod annotations
+podAnnotations: {}
+
+# Pod security context
+podSecurityContext: {}
+
+# Container security context
+securityContext: {}
+
+# Service account configuration
+serviceAccount:
+  create: false
+  annotations: {}
+  name: ""

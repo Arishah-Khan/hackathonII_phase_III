@@ -1,0 +1,77 @@
+# Default values for todoai-frontend
+# This is a YAML-formatted file.
+
+replicaCount: 1
+
+image:
+  repository: hackathon-frontend
+  tag: latest
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+# Override fullname to get predictable resource names (frontend, frontend-config, etc.)
+fullnameOverride: "frontend"
+
+service:
+  type: NodePort
+  port: 3000
+  nodePort: 30080
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 1024Mi
+
+# Liveness and readiness probes configuration
+# Note: Development mode requires longer delays due to page compilation
+probes:
+  liveness:
+    path: /
+    port: 3000
+    initialDelaySeconds: 120
+    periodSeconds: 30
+    timeoutSeconds: 60
+    failureThreshold: 10
+  readiness:
+    path: /
+    port: 3000
+    initialDelaySeconds: 90
+    periodSeconds: 15
+    timeoutSeconds: 60
+    failureThreshold: 10
+
+# Environment variables from ConfigMap
+env:
+  NEXT_PUBLIC_API_URL: "http://backend-svc:8001"
+  NEXTAUTH_URL: "http://localhost:3000"
+  NODE_ENV: "development"
+
+# Reference to existing secret for sensitive environment variables
+existingSecret:
+  name: "frontend-secrets"
+  keys:
+    - BETTER_AUTH_SECRET
+    - DATABASE_URL
+
+# Pod labels
+podLabels:
+  app: frontend
+
+# Node selector for pod scheduling
+nodeSelector: {}
+
+# Tolerations for pod scheduling
+tolerations: []
+
+# Affinity rules for pod scheduling
+affinity: {}
+
+# Security context for the pod
+podSecurityContext: {}
+
+# Security context for containers
+securityContext: {}

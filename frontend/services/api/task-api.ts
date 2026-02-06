@@ -2,7 +2,7 @@ import { Task, CreateTaskData, UpdateTaskData } from '@/types/task';
 import { getBackendCompatibleJwt } from './api-client';
 import axios from 'axios';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8005';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8001';
 
 async function createAuthenticatedClient() {
   const token = await getBackendCompatibleJwt();

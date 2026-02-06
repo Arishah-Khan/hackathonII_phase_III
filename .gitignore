@@ -203,3 +203,16 @@ dist
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# Kubernetes/Helm
+helm/values-override.yaml
+*.secret.yaml
+secrets/
+.kube/
+kubeconfig*
+*.key
+*.crt
+
+# Binary tools (download separately)
+tools/*.exe
+nul

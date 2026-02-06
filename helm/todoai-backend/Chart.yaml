@@ -1,0 +1,13 @@
+apiVersion: v2
+name: todoai-backend
+description: A Helm chart for the Todo AI Chatbot Backend service
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+keywords:
+  - backend
+  - fastapi
+  - python
+  - ai-chatbot
+maintainers:
+  - name: TodoAI Team

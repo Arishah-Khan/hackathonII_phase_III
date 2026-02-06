@@ -1,0 +1,66 @@
+Thank you for installing {{ .Chart.Name }}!
+
+Your release is named: {{ .Release.Name }}
+
+=============================================================================
+IMPORTANT: Before the application can start, ensure the secret exists:
+=============================================================================
+
+The backend requires a Kubernetes secret named "{{ .Values.existingSecret.name }}" with the following keys:
+{{- range .Values.existingSecret.keys }}
+  - {{ . }}
+{{- end }}
+
+Create it with:
+  kubectl create secret generic {{ .Values.existingSecret.name }} \
+    --from-literal=DATABASE_URL='your-database-url' \
+    --from-literal=OPENAI_API_KEY='your-openai-api-key' \
+    --from-literal=JWT_SECRET_KEY='your-jwt-secret-key'
+
+=============================================================================
+Accessing the Backend Service:
+=============================================================================
+
+1. Get the service URL:
+
+{{- if eq .Values.service.type "ClusterIP" }}
+   The service is running as ClusterIP. To access it locally, use port-forwarding:
+
+   kubectl port-forward service/{{ include "todoai-backend.fullname" . }} {{ .Values.service.port }}:{{ .Values.service.port }}
+
+   Then access: http://localhost:{{ .Values.service.port }}
+{{- else if eq .Values.service.type "NodePort" }}
+   export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "todoai-backend.fullname" . }})
+   export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+   echo "Backend URL: http://$NODE_IP:$NODE_PORT"
+{{- else if eq .Values.service.type "LoadBalancer" }}
+   It may take a few minutes for the LoadBalancer IP to be available.
+   Watch the status with:
+   kubectl get svc --namespace {{ .Release.Namespace }} -w {{ include "todoai-backend.fullname" . }}
+{{- end }}
+
+2. View the API documentation:
+   Once accessible, visit: http://<service-url>/docs
+
+3. Check deployment status:
+   kubectl get pods -l "app.kubernetes.io/name={{ include "todoai-backend.name" . }},app.kubernetes.io/instance={{ .Release.Name }}"
+
+4. View logs:
+   kubectl logs -l "app.kubernetes.io/name={{ include "todoai-backend.name" . }}"
+
+=============================================================================
+Configuration:
+=============================================================================
+
+Current configuration:
+  - Replicas: {{ .Values.replicaCount }}
+  - Image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+  - Service Type: {{ .Values.service.type }}
+  - Service Port: {{ .Values.service.port }}
+  - Environment: {{ .Values.env.ENVIRONMENT }}
+
+To upgrade the release:
+  helm upgrade {{ .Release.Name }} todoai-backend
+
+To uninstall:
+  helm uninstall {{ .Release.Name }}

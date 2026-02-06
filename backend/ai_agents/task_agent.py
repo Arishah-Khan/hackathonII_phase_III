@@ -11,9 +11,9 @@ from agents.mcp import MCPServerStreamableHttpParams, MCPServerStreamableHttp
 
 from .config import model
 
-# MCP server is mounted at /mcp on the FastAPI app (default port 8005)
+# MCP server is mounted at /mcp on the FastAPI app (default port 8001)
 # The streamable HTTP endpoint is at /mcp within that mount
-MCP_SERVER_PORT = os.getenv("MCP_SERVER_PORT", "8005")
+MCP_SERVER_PORT = os.getenv("MCP_SERVER_PORT", "8001")
 MCP_SERVER_URL = f"http://localhost:{MCP_SERVER_PORT}/mcp/mcp"
 
 mcp_params = MCPServerStreamableHttpParams(url=MCP_SERVER_URL)

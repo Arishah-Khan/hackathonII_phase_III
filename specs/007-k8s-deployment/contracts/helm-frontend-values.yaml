@@ -1,0 +1,146 @@
+# Helm Values Contract: todoai-frontend
+# This defines the configurable parameters for the frontend Helm chart
+# kubectl-ai agent MUST generate values.yaml matching this contract
+
+# ============================================================================
+# REPLICA CONFIGURATION
+# ============================================================================
+replicaCount: 1
+  # Type: integer
+  # Description: Number of frontend pod replicas
+  # Valid values: 1-10
+  # Default: 1
+
+# ============================================================================
+# IMAGE CONFIGURATION
+# ============================================================================
+image:
+  repository: hackathon-frontend
+    # Type: string
+    # Description: Docker image repository name
+    # Source: Phase IV.A Docker build
+  tag: latest
+    # Type: string
+    # Description: Docker image tag
+    # Valid values: latest, semver (e.g., 1.0.0)
+  pullPolicy: IfNotPresent
+    # Type: string
+    # Description: Image pull policy
+    # Valid values: Always, IfNotPresent, Never
+    # Note: Must be IfNotPresent or Never for local Minikube images
+
+# ============================================================================
+# SERVICE CONFIGURATION
+# ============================================================================
+service:
+  type: NodePort
+    # Type: string
+    # Description: Kubernetes service type
+    # Valid values: NodePort (external access for Minikube)
+  port: 3000
+    # Type: integer
+    # Description: Service port (matches Next.js default)
+  nodePort: 30080
+    # Type: integer
+    # Description: External NodePort for Minikube access
+    # Valid range: 30000-32767
+    # Access: minikube service frontend-svc -n todoai
+
+# ============================================================================
+# RESOURCE LIMITS
+# ============================================================================
+resources:
+  requests:
+    cpu: 100m
+      # Type: string (Kubernetes quantity)
+      # Description: Guaranteed CPU allocation
+    memory: 256Mi
+      # Type: string (Kubernetes quantity)
+      # Description: Guaranteed memory allocation
+  limits:
+    cpu: 500m
+      # Type: string (Kubernetes quantity)
+      # Description: Maximum CPU allocation
+    memory: 512Mi
+      # Type: string (Kubernetes quantity)
+      # Description: Maximum memory allocation
+
+# ============================================================================
+# HEALTH PROBES
+# ============================================================================
+probes:
+  liveness:
+    enabled: true
+    path: /
+      # Type: string
+      # Description: HTTP GET endpoint for liveness check
+      # Note: Next.js root page
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    enabled: true
+    path: /
+      # Type: string
+      # Description: HTTP GET endpoint for readiness check
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+# ============================================================================
+# ENVIRONMENT VARIABLES (NON-SENSITIVE)
+# ============================================================================
+env:
+  NEXT_PUBLIC_API_URL: http://backend-svc:8001
+    # Type: string
+    # Description: Backend API URL (Kubernetes DNS)
+    # Note: Uses ClusterIP service name for in-cluster resolution
+  NEXTAUTH_URL: http://localhost:3000
+    # Type: string
+    # Description: NextAuth callback URL
+    # Note: Update for production deployment
+  NODE_ENV: development
+    # Type: string
+    # Description: Node.js environment
+    # Valid values: development, production
+
+# ============================================================================
+# SECRET REFERENCES
+# ============================================================================
+# Note: Actual secret values are NOT stored here
+# Secrets must be created separately via kubectl create secret
+secrets:
+  existingSecret: frontend-secrets
+    # Type: string
+    # Description: Name of existing Kubernetes Secret
+    # Required keys in secret:
+    #   - BETTER_AUTH_SECRET
+    #   - DATABASE_URL
+
+# ============================================================================
+# POD CONFIGURATION
+# ============================================================================
+podAnnotations: {}
+  # Type: object
+  # Description: Additional pod annotations
+
+nodeSelector: {}
+  # Type: object
+  # Description: Node selection constraints
+
+tolerations: []
+  # Type: array
+  # Description: Pod tolerations
+
+affinity: {}
+  # Type: object
+  # Description: Pod affinity rules
+
+# ============================================================================
+# NAMESPACE
+# ============================================================================
+namespace: todoai
+  # Type: string
+  # Description: Target namespace for deployment

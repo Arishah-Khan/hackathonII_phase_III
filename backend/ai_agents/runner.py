@@ -18,8 +18,8 @@ from .config import model
 logger = logging.getLogger(__name__)
 
 # Configuration constants
-# MCP server is mounted at /mcp on the main FastAPI app (default port 8005)
-MCP_SERVER_PORT = os.getenv("MCP_SERVER_PORT", "8005")
+# MCP server is mounted at /mcp on the main FastAPI app (default port 8001)
+MCP_SERVER_PORT = os.getenv("MCP_SERVER_PORT", "8001")
 DEFAULT_MCP_URL = f"http://localhost:{MCP_SERVER_PORT}/mcp/mcp"
 DEFAULT_MAX_TURNS = 10
 
